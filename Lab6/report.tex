@@ -1,0 +1,265 @@
+\documentclass[12pt,a4paper]{article}
+
+% ==============================================================================
+% 1. ΠΑΚΕΤΑ & ΓΛΩΣΣΑ (Για XeLaTeX ή LuaLaTeX)
+% ==============================================================================
+\usepackage{fontspec}
+\usepackage[english,greek]{babel}
+
+% Η ίδια ακριβώς γραμματοσειρά (Tempora) σε έκδοση OpenType με πλήρη Ελληνικά & Αγγλικά
+\setmainfont{Tempora}
+
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=2.4cm, right=2.4cm]{geometry}
+\usepackage{graphicx}
+\graphicspath{{Images/}}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{indentfirst}
+\usepackage{setspace}
+\usepackage{float}
+
+% Προαιρετική εντολή (χρήσιμη μόνο αν θέλετε σωστό αγγλικό συλλαβισμό σε μεγάλες παραγράφους)
+\newcommand{\en}[1]{\foreignlanguage{english}{#1}}
+
+% Μορφοποίηση στοιχείων κώδικα (καταχωρητές, εντολές, ονόματα αρχείων/συναρτήσεων)
+\definecolor{codeText}{HTML}{1F3A52}
+\newcommand{\code}[1]{\foreignlanguage{english}{\texttt{\small\textcolor{codeText}{#1}}}}
+
+% ==============================================================================
+% 2. ΠΑΡΑΜΕΤΡΟΙ ΕΞΩΦΥΛΛΟΥ (Αλλάξτε μόνο αυτά για κάθε νέο μάθημα/εργαστήριο)
+% ==============================================================================
+\newcommand{\LogoFile}{ntua_logo.png} % Όνομα αρχείου του λογοτύπου στον φάκελό σας
+\newcommand{\LabName}{Εργαστήριο Μικροϋπολογιστών και Ψηφιακών Συστημάτων}
+\newcommand{\CourseName}{Σχεδιασμός Ενσωματωμένων Συστημάτων}
+\newcommand{\Semester}{9ο Εξάμηνο ΗΜΜΥ}
+\newcommand{\ExerciseNumber}{6η Εργαστηριακή Άσκηση}
+\newcommand{\ExerciseTitle}{%
+    Εργασία για High Level Synthesis σε FPGA%
+}
+\newcommand{\TeamNumber}{Ομάδα 40}
+\newcommand{\MemberOneName}{Μιχαήλ Παναγόπουλος}
+\newcommand{\MemberOneID}{03122061}
+\newcommand{\MemberTwoName}{Αθανάσιος Φειδάκης}
+\newcommand{\MemberTwoID}{03122676}
+\newcommand{\AcademicYear}{Ακαδ. Έτος 2026 -- 2027}
+
+% ==============================================================================
+% 3. ΜΟΝΟΧΡΩΜΑΤΙΚΗ / ΓΚΡΙ ΠΑΛΕΤΑ
+% ==============================================================================
+\definecolor{frameGray}{HTML}{7A808A}   % Πιο έντονο ουδέτερο γκρι για το εξωτερικό περίγραμμα
+\definecolor{lineGray}{HTML}{BCC2CA}    % Διακριτικό γκρι για λεπτές διαχωριστικές γραμμές
+\definecolor{boxFill}{HTML}{F4F5F7}     % Πολύ απαλό γκρι φόντο για το πλαίσιο τίτλου
+\definecolor{textMuted}{HTML}{4A4E54}   % Σκούρο ανθρακί για δευτερεύοντα στοιχεία
+
+\begin{document}
+
+% ==============================================================================
+% ΑΡΧΗ ΕΞΩΦΥΛΛΟΥ
+% ==============================================================================
+\begin{titlepage}
+    \thispagestyle{empty}
+
+    % --- Περιμετρικό Γκρι Περίγραμμα (Απλό, χωρίς διπλή γραμμή) ---
+    \begin{tikzpicture}[remember picture, overlay]
+        \fill[frameGray, opacity=0.36, even odd rule]
+            (current page.north west) rectangle (current page.south east)
+            ([xshift=8mm, yshift=-8mm]current page.north west) rectangle ([xshift=-8mm, yshift=8mm]current page.south east);
+    \end{tikzpicture}
+
+    % --- ΕΠΙΚΕΦΑΛΙΔΑ (ΚΕΝΤΡΑΡΙΣΜΕΝΟ ΣΥΝΟΛΟ, ΑΡΙΣΤΕΡΗ & ΚΑΘΕΤΑ ΚΕΝΤΡΙΚΗ ΣΤΟΙΧΙΣΗ) ---
+    {\centering
+    \begin{tabular}{@{} m{2.3cm} @{\hspace{0.55cm}} l @{}}
+        \IfFileExists{\LogoFile}{%
+            \includegraphics[width=2.3cm, keepaspectratio]{\LogoFile}%
+        }{%
+            \begin{tikzpicture}
+                \draw[black!60, thick, dashed] (0,0) circle (1.1cm);
+                \node[align=center, font=\scriptsize\color{black!70}] at (0,0) {Logo\\ΕΜΠ};
+            \end{tikzpicture}%
+        }
+        &
+        \begin{tabular}{@{} l @{}}
+            {\fontsize{15.5}{15}\selectfont\bfseries\color{black} ΕΘΝΙΚΟ ΜΕΤΣΟΒΙΟ ΠΟΛΥΤΕΧΝΕΙΟ}\\[1.5pt]
+            {\fontsize{12.5}{13}\selectfont\color{black} Σχολή Ηλεκτρολόγων Μηχανικών \& Μηχανικών Υπολογιστών}\\[1.5pt]
+            {\fontsize{11}{11.5}\selectfont\color{textMuted} \LabName}
+        \end{tabular}
+    \end{tabular}\par}
+
+    % --- ΚΕΝΤΡΑΡΙΣΜΕΝΟ ΣΩΜΑ ΕΞΩΦΥΛΛΟΥ ---
+    \begin{center}
+        \vspace{3cm}
+
+        % --- ΜΑΘΗΜΑ & ΕΞΑΜΗΝΟ ---
+        {\fontsize{17.5}{20}\selectfont\bfseries\color{black}\CourseName}\\[8pt]
+        {\fontsize{13.5}{15}\selectfont\color{textMuted}\Semester}
+
+        \vspace{1.2cm}
+
+        % --- ΚΕΝΤΡΙΚΟ ΠΛΑΙΣΙΟ ΤΙΤΛΟΥ ΑΣΚΗΣΗΣ ---
+        \colorbox{boxFill}{%
+            \begin{minipage}{\dimexpr\textwidth-2\fboxsep\relax}
+                \centering
+                \vspace{0.85cm}
+                {\fontsize{23}{28}\selectfont\bfseries\color{black}\ExerciseNumber}
+
+                \vspace{0.6cm}
+
+                \begin{minipage}{0.88\textwidth}
+                    \centering
+                    {\fontsize{13.5}{19}\selectfont\color{black}\ExerciseTitle}
+                \end{minipage}
+                \vspace{0.85cm}
+            \end{minipage}%
+        }
+
+        \vfill
+
+        % --- ΣΤΟΙΧΕΙΑ ΟΜΑΔΑΣ & ΗΜΕΡΟΜΗΝΙΑ ---
+        {\color{lineGray}\rule{0.75\textwidth}{0.7pt}}
+        \vspace{0.6cm}
+
+        {\fontsize{12}{15}\selectfont\bfseries\color{black}\TeamNumber}\\[10pt]
+        \begin{tabular}{@{} l @{\hspace{1.4cm}} l @{}}
+            \color{black}\MemberOneName & \textcolor{textMuted}{ΑΜ: \MemberOneID} \\[4pt]
+            \color{black}\MemberTwoName & \textcolor{textMuted}{ΑΜ: \MemberTwoID} \\
+        \end{tabular}
+
+        \vspace{0.9cm}
+        {\fontsize{10}{13}\selectfont\color{textMuted}\AcademicYear}\\[3pt]
+        {\fontsize{9.5}{12}\selectfont\color{textMuted}\today}
+    \end{center}
+
+\end{titlepage}
+% ==============================================================================
+% ΤΕΛΟΣ ΕΞΩΦΥΛΛΟΥ
+% ==============================================================================
+
+
+\makeatletter
+\renewcommand{\normalsize}{\@setfontsize\normalsize{13pt}{15.6pt}}
+\renewcommand{\small}{\@setfontsize\small{11.8pt}{14pt}}
+\makeatother
+\normalsize
+\setstretch{1.2}
+\newpage
+
+\section*{Ζητούμενο 1}
+
+\subsection{Ερώτημα Α}
+
+Σε αυτό το ερώτημα κατασκευάσαμε κατάλληλο HLS component θέτοντας αφενός την unoptimized συνάρτηση \code{forward\_propagation} ως hardware function αφετέρου το ρολόι στα 100~MHz. Τρέξαμε behavioral simulation και ύστερα C synthesis στο Vitis καταγράφοντας το report που δείχνει τα estimated resources και cycles της hardware function, το οποίο παρατίθεται στον Πίνακα~\ref{tab:baseline}.
+
+\begin{table}[H]
+    \centering
+    \caption{Estimated latency και resources της baseline υλοποίησης (C synthesis, 100~MHz, XCZU3EG). Κανένας βρόχος δεν είναι pipelined.}
+    \label{tab:baseline}
+    \small
+    \begin{tabular}{l r r r r r r r}
+        \toprule
+        Module / Loop & Latency & Iter. Latency & Trip Count & BRAM & DSP & FF & LUT \\
+        \midrule
+        \code{forward\_propagation} & 70\,995 & -- & -- & 30 & 2 & 2\,155 & 3\,409 \\
+        \quad \code{read\_input}    & 2\,352  & 6   & 392 &  &  &  & \\
+        \quad \code{layer\_1}       & 24\,696 & 63  & 392 &  &  &  & \\
+        \quad \code{layer\_1\_act}  & 60      & 2   & 30  &  &  &  & \\
+        \quad \code{layer\_2}       & 3\,100  & 62  & 50  &  &  &  & \\
+        \quad \code{layer\_3}       & 40\,768 & 104 & 392 &  &  &  & \\
+        \midrule
+        Χρήση (\%) & & & & 6,9 & 0,6 & 1,5 & 4,8 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Από τα παραπάνω βλέπουμε πως το C synthesis δίνει συνολικό latency 70995 κύκλων, δηλαδή περίπου 0,71~ms ανά εικόνα στα 100~MHz. Ο χρόνος αυτός καθορίζεται σχεδόν αποκλειστικά από τους πολλαπλασιασμούς των πινάκων των βαρών με το διάνυσμα χαρακτηριστικών του προηγούμενου επιπέδου. Με την απουσία pipeline βελτιστοποιήσεων οι επαναλήψεις εκτελούνται σειριακά με αποτέλεσμα τα loops \code{layer\_1} και \code{layer\_3} να καταλαμβάνουν σχεδόν το 90\% του συνολικού χρόνου, αφού έχουν και συντριπτικά μεγαλύτερο αριθμό επαναληψεων από τα υπόλοιπα loops. Η σειριακή αυτή εκτέλεση αποτυπώνεται καθορίζει και τους απαιτούμενους πόρους. Εντύπωσιακο είναι το γεγονός ότι η εφαρμογή απαιτεί μόλις 2 DSP και ελάχιστα LUT και FF. Αυτό εξηγείται αφού οι λίγοι πολλαπλασιαστές επαναχρησιμοποιούνται διαδοχικά για όλες τις πράξεις. Ο μόνος αξιόλογος πόρος είναι τα 30 BRAM, όπου αποθηκεύονται τα περίπου 33 χιλιάδες βάρη και ο πίνακας της tanh.
+
+\subsection*{Ερώτημα Γ}
+
+% Παρουσιαση dse, pareto plots -> καταληγουμε στην εκδοση best_directives την οποια εξηγουμε παρακατω
+
+Στο ερώτημα αυτό επιδιώκουμε να ελαχιστοποιήσουμε τον αριθμό των κύκλων διατηρώντας σταθερή την περίοδο του ρολογιού. Για τον σκοπό αυτόν, προσθέσαμε directives και κάναμε μικρές αλλαγές στην δομή του κώδικα, χωρίς να μας απασχολούν οι πόροι, αρκεί αυτοί να επαρκούν.
+Στην εξερεύνηση που κάναμε καταλήξαμε στην έκδοση \code{network\_best\_directives.cpp}, η οποία εμφάνισε τον μικρότερο αριθμό κύκλων. Οι directives και οι γενικότερες αλλαγές της φαίνονται στον Πίνακα~\ref{tab:1c_directives}.
+
+\begin{table}[H]
+    \centering
+    \caption{Directives και αλλαγές κώδικα της έκδοσης \code{network\_best\_directives}.}
+    \label{tab:1c_directives}
+    \small
+    \begin{tabular}{l p{5.2cm} p{6.2cm}}
+        \toprule
+        Στόχος & Directive / Αλλαγή & Σκοπός -- Όφελος \\
+        \midrule
+        \code{read\_input} & Συγχώνευση στο \code{layer\_1} (κατάργηση \code{xbuf}) & Η ανάγνωση του \code{x} γίνεται ταυτόγχρονα με τους υπολογισμούς \\
+        \\
+        \code{layer\_1\_act} & ReLU κατά την ανάγνωση στο \code{layer\_2} & Ένας βρόχος λιγότερος, χωρίς κόστος \\
+        \midrule
+        \code{layer\_1} & PIPELINE II=1, UNROLL factor=4 & 4 pixels $\times$ 30 νευρώνες = 120 πράξεις/κύκλο, συμβαδίζει με AXI κατά την ανάγνωση του x\\
+        \\
+        \code{layer\_2} & PIPELINE II=1, UNROLL factor=5 & 5 $\times$ 30 = 150 πράξεις/κύκλο \\
+        \\
+        \code{layer\_3} & PIPELINE II=1, UNROLL factor=4 & 4 $\times$ 50 = 200 πράξεις/κύκλο, συμβαδίζει με AXI κατά την εγγραφή \\
+        \midrule
+        \code{layer\_1\_out} & ARRAY\_PARTITION complete & 30 καταχωρητές, ταυτόγχρονη ενημέρωση όλων των στοιχείων του \code{layer\_1} σε 1 κύκλο \\
+        \\
+        \code{layer\_2\_out} & ARRAY\_PARTITION complete & 50 καταχωρητές, όλα τα στοιχεία του \code{layer\_2\_out} διαθέσιμα στο \code{layer\_3} σε κάθε κύκλο \\
+        \\
+        \code{W1} & ARRAY\_PARTITION cyclic 4 dim=1, complete dim=2 & 120 ROM, 120 βάρη του W1 διαθέσιμα σε κάθε κύκλο \\
+        \\
+        \code{W2} & ARRAY\_PARTITION complete dim=1, cyclic 5 dim=2 & 150 ROM, 150 βάρη του W2 διαθέισμα σε κάθε κύκλο \\
+        \\
+        \code{W3} & ARRAY\_PARTITION complete dim=1, cyclic 4 dim=2 & 200 ROM, 200 βάρη του W3 διαθέσιμα σε κάθε κύκλο \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Η βασική ιδέα είναι το pipeline στο εξωτερικό loop κάθε layer. Με αυτόν τον τρόπο το εσωτερικό loop ξετυλίγεται πλήρως και σε κάθε κύκλο ξεκινά νέος υπολογισμός με II=1, ενώ η αλυσίδα των προσθέσεων αυξάνει μόνο το βάθος του pipeline. Στα \code{layer\_2} και \code{layer\_3} με το unroll του εσωτερικού loop υπολογίζουμε παράλληλα την ενεργοποίηση ενός νευρώνα, ενώ στο \code{layer\_1} υπολογίζεται ταυτόχρονα η συνεισφορά του input i σε όλους τους νευρώνες. Επιπλέον εκτός από unroll στον εσωτερικό βρόχο χρησιμοποιούμε και μερικό unroll στον εξωτερικό ώστε στα μεν \code{layer\_2/3} να βρούμε παράλληλα τα activations πολλών νευρώνων, στο δε \code{layer\_1} να παραλληλοποιήσουμε την συσσώρευση πολλών input στους νευρώνες. Τόσο στο \code{layer\_1} όσο και στο \code{layer\_3} το unroll οριοθετείται σε factor 4 ώστε να συμβαδίζει με την burst συμπεριφορά του AXI (max 4 reads-writes/cycle).
+
+Προκειμένου να υποστηρίξουμε την παραπάνω παραλληλία πρέπει να μπορούμε να διαβάζουμε πολλά βάρη ταυτόχρονα. Αυτό μας οδηγεί σε κατάλληλα partitions όπως περιγράφθηκαν στον Πίνακα 2 για τους πίνακες βαρών W1, W2 και W3. Αξίζει να σημειωθεί ότι πλέον οι πίανκες αυτοί δεν αποθηκεύονται σε BRAM αλλά σε ROM υλοποιημένες με LUTs. Αυτό συμβαίνει καθώς οι πίνακες βαρών είναι μικροί και χωρούν πλήρως σε μια BRAM, συνεπώς για την παράλληλη ανάγνωση βαρών θα απαιτούνταν αντιγραφή των πινάκων σε πολλές υποχρησιμοποιούμενες BRAMs, με μοναδικό στόχο την απόκτηση πολλών read ports. Αυτό είναι προφανώς σπατάλη πόρων επομένως ο compiler επιλέγει να υλοποιήσει τις πολλαπλές ROM φθηνότερα με LUTs.
+
+Στην τελική έκδοση του κώδικα το μικρό \code{layer\_2} έγινε unroll με factor 5, και μαζί με το \code{layer\_3} χρησιμοποιούν 350 από τα 360 συνολικά διαθέσιμα DSP, ενώ τους μικρούς (λόγω του quantized type) πολλαπλασιασμούς του \code{layer\_1} το εργαλείο τους υλοποιεί σε LUT. Θα μπορούσε το \code{layer\_2} να ξεδιπλωθεί πλήρως ωστόσο αυτό θα εξαντλούσε τα συνολικά DSPs με πολύ μικρό όφελος σε κύκλους. Τέλος, το DATAFLOW δεν προσφέρει κέρδος, αφού κάθε layer χρειάζεται ολόκληρη την έξοδο του προηγούμενου πριν ξεκινήσει. Με τις αλλαγές αυτές η καθυστέρηση πέφτει από 70995 σε 239 κύκλους όπως φαίνεται στον Πίνακα 3.
+
+\begin{table}[H]
+    \centering
+    \caption{Estimated latency και resources της έκδοσης \code{network\_best\_directives} (C synthesis, 100~MHz). Τα τρία loops είναι pipelined.}
+    \label{tab:1c_results}
+    \small
+    \begin{tabular}{l r r r r r r}
+        \toprule
+        Module / Loop & Latency & Interval & BRAM & DSP & FF & LUT \\
+        \midrule
+        \code{forward\_propagation} & 239 & 240 & 10 & 350 & 11\,204 & 34\,908 \\
+        \quad \code{layer\_1}       & 103 & 99  & 0  & 0   & 2\,284  & 16\,879 \\
+        \quad \code{layer\_2}       & 13  & 11  & 0  & 150 & 3\,137  & 6\,289 \\
+        \quad \code{layer\_3}       & 103 & 99  & 2  & 200 & 4\,112  & 9\,780 \\
+        \midrule
+        Χρήση (\%) & & & 2,3 & 97,2 & 7,9 & 49,5 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Η εκδοχή αυτή μετατράπηκε ακολούθως σε bitstream και εκτελέστηκε στο board. Οι συνολικοί κύκλοι που χρειάστηκε είναι ... % βαζω αποτελεσματα
+
+%εικονα απο board 
+
+\subsection*{Ερώτημα Δ}
+
+Ο Πίνακας 3 παρήχθει από το C synthesis του Vitis και απεικονίζει το latency κάθε loop της harware function. Τα loop με το μεγαλύτερο latency έιναι τα \code{layer\_1} και \code{layer\_3} με 103 κύκλους έκαστο. Αυτά τα δύο loops έχουν τον ίδιο αριθμό επαναλήψεων στον εξωτερικό βρόχο και ταυτόχρονα έχουν γίνει fully unrolled στον εσωτερικό τους, άρα θα έχουμε ίδιο αριθμό εκτελέσεων στην pipeline διαδικασία. Η αρχική μας διαίσθηση ήταν πως το βάθος του κάθε pipeline θα ήταν διαφορετικό αφού στο \code{layer\_1} υλοποιούνται 30 παράλληλοι πολλαπλασιασμοί και προσθέσεις σε ανεξάρτητους accumulators ενώ στο \code{layer\_3} πραγμοατοποιούνται 50 παράλληλοι πολλαπλασιασμοί και 50 αθροίσεις σε δένδρο 6 επιπέδων (λόγω κοινού accumulator). Το εύρος του παλμού όμως επιτρέπει την εκτέλεση πολλών επιπέδων του δένδρου σε έναν κύκλο. Τέλος στην συμπτωματική ευθυγράμμιση των latencies συμβάλλει και ο κοινός unroll factor 4 που επιβάλλεται σαν περιορισμός από το AXI, το οποίο ταυτόχρονα οριοθετεί την βελτίωση που μπορούμε να πετύχουμε για αυτά τα loops περίπου στους 100 κύκλους (392 στοιχεία / 4 εγγραφές-αναγνώσεις στοιχείων κάθε κύκλο = 98 κύκλοι).
+
+Το τελικό μας design δεν είναι pipelined ως προς τα επιμέρους loops της harware function, καθώς πρώτα πρέπει να τελειώσει το προηγούμενο layer για να αρχίσει το επόμενο (όπως εξηγήθηκε παραπάνω για Dataflow). Ωστόσο έχει επιτευχθεί pipeline με II=1 στο εσωτερικό κάθε loop της συνάρτησης. 
+
+Τέλος, στο Bind Op Report εμφανίζονται οι εξής κατηγορίες εκφράσεων:
+
+\begin{itemize}
+    \item Πολλαπλασιασμοί (\code{mul})
+    \item Προσθέσεις και αφαιρέσεις (\code{add}, \code{sub})
+    \item Συγκρίσεις (\code{seteq}, \code{setgt}, \code{setlt})
+    \item Πολυπλέκτες (\code{select}, \code{sparsemux})
+    \item Λογικές πράξεις και ολισθήσεις (\code{and}, \code{or}, \code{xor}, \code{shl}, \code{ashr}, \code{bitselect})
+    \item Πράξεις μετατροπής από και προς float (\code{fpext} στην είσοδο, \code{ctlz} στην έξοδο)
+\end{itemize}
+
+Οι προσθέσεις και οι υπόλοιπες πράξεις υλοποιούνται εξ ολοκλήρου σε fabric. Τα 350 DSP του design προέρχονται αποκλειστικά από τους πολλαπλασιασμούς, με ένα DSP ανά πολλαπλασιαστή. Τα περισσότερα DSP τα χρειάζεται ο πολλαπλασιασμός \code{layer\_2\_out[j] * W3[j][i]} του \code{layer\_3}, με 200 παράλληλα στιγμιότυπα, ακολουθεί το \code{layer\_2} με 150 DSP για τους πολλαπλασιασμούς \code{relu\_hw(layer\_1\_out[j]) * W2[j][i]}, ενώ οι 120 πολλαπλασιασμοί του \code{layer\_1} δεν χρησιμοποιούν κανένα DSP. Επειδή οι συνολικοί πολλαπλασιασμοί για όλα τα layers ξεπερνούν τα διαθέσιμα DSP, ο compiler επιλέγει να κάνει αυτούς του \code{layer\_1} με LUT, καθώς είναι οι πιο "μικροί" λόγω του \code{quantized\_type} τύπου δεδομένων (10 bits).
+
+
+\end{document}
